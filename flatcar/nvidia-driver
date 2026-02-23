@@ -65,15 +65,6 @@ _relocate_flatcar() {
             --set-rpath /host-lib/usr/lib64 \
             "${host_tool}"
     done
-
-    pushd /lib/modules/${KERNEL_VERSION}/build
-    for i in ../source/include/*; do
-        ln -s ../$i include/
-    done
-    for i in ../source/arch/x86/include/*; do
-        ln -s ../../../$i arch/x86/include/
-    done
-    popd
 }
 
 _is_flatcar() {
@@ -82,7 +73,7 @@ _is_flatcar() {
 
 
 _fetch_flatcar_modules() {
-    local versionid=$1
+    local versionid=${1-}
     if [ -z "$versionid" ]; then
       versionid=$(. /host-etc/os-release; echo $VERSION_ID)
     fi
@@ -124,7 +115,7 @@ _fetch_flatcar_modules_host() {
 _install_prerequisites() {
     if [ -n "${FLATCAR_VERSION}" ]; then
       _fetch_flatcar_modules "${FLATCAR_VERSION}"
-    elif is_flatcar; then
+    elif _is_flatcar; then
       _fetch_flatcar_modules_host
     else
       _fetch_flatcar_modules
@@ -169,6 +160,8 @@ _kernel_requires_package() {
 
 # Compile the kernel modules, optionally sign them, and generate a precompiled package for use later.
 _create_driver_package() {
+    return 0 # Currently broken on Flatcar.
+
     local pkg_name="nvidia-modules-${KERNEL_VERSION%%-*}${PACKAGE_TAG:+-${PACKAGE_TAG}}"
     local nvidia_sign_args=""
     local nvidia_modeset_sign_args=""
@@ -297,7 +290,11 @@ _install_driver() {
     if [ "${ACCEPT_LICENSE}" = "yes" ]; then
         install_args+=("--accept-license")
     fi
-    IGNORE_CC_MISMATCH=1 nvidia-installer --kernel-name "${KERNEL_VERSION}" --kernel-module-only --no-drm --ui=none --no-nouveau-check -m=${KERNEL_TYPE} ${install_args[@]+"${install_args[@]}"}
+    if [ "${KERNEL_VERSION}" != "$(uname -r)" ]; then
+        # Passing this arg prevents use of a precompiled package.
+        install_args+=(--kernel-name "${KERNEL_VERSION}")
+    fi
+    IGNORE_CC_MISMATCH=1 nvidia-installer --kernel-module-only --no-drm --ui=none --no-nouveau-check -m=${KERNEL_TYPE} ${install_args[@]+"${install_args[@]}"}
 }
 
 # Execute binaries by root owning them first
