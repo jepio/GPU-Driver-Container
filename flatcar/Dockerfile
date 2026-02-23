@@ -65,7 +65,6 @@ RUN cd /tmp && \
     cd NVIDIA-Linux-${DRIVER_ARCH}-$DRIVER_VERSION*/ && \
     ./nvidia-installer --silent \
                        --no-kernel-module \
-                       --install-compat32-libs \
                        --no-nouveau-check \
                        --no-nvidia-modprobe \
                        --no-rpms \
