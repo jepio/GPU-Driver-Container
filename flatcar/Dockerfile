@@ -1,4 +1,4 @@
-ARG CUDA_VERSION=13.0.1
+ARG CUDA_VERSION=13.1.1
 FROM nvidia/cuda:${CUDA_VERSION}-base-ubuntu24.04 as build
 #FROM mediadepot/flatcar-developer:3874.0.0
 
