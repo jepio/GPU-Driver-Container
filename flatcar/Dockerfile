@@ -1,5 +1,5 @@
 ARG CUDA_VERSION=13.1.1
-FROM nvidia/cuda:${CUDA_VERSION}-base-ubuntu24.04 as build
+FROM nvcr.io/nvidia/cuda:${CUDA_VERSION}-base-ubuntu24.04 as build
 #FROM mediadepot/flatcar-developer:3874.0.0
 
 ENV NVIDIA_VISIBLE_DEVICES=void
